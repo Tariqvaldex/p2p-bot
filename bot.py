@@ -9,12 +9,16 @@ def send(msg):
 
 def prix_momo(trade):
     url = "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search"
-    data = {"fiat":"XAF","page":1,"rows":10,"tradeType":trade,"asset":"USDT","countries":[],"proMerchantAds":False,"publisherType":None,"payTypes":["MTNMoMo"],"classifies":["mass","profession"]}
+    data = {"fiat":"XAF","page":1,"rows":20,"tradeType":trade,"asset":"USDT","countries":[],"proMerchantAds":False,"publisherType":None,"payTypes":[],"classifies":["mass","profession"]}
     r = requests.post(url, json=data, headers={"Content-Type":"application/json"}).json()
-    if not r.get('data'):
-        return None, None
-    adv = r['data'][0]['adv']
-    return float(adv['price']), r['data'][0]['advertiser']['nickName']
+    print(trade, "total:", len(r.get('data', [])))
+    for item in r.get('data', []):
+        adv = item['adv']
+        pays = [p['identifier'] for p in adv.get('tradeMethods', [])]
+        print(trade, adv['price'], pays, item['advertiser']['nickName'])
+        if any('MoMo' in p or 'MTN' in p or 'MOMO' in p for p in pays):
+            return float(adv['price']), item['advertiser']['nickName']
+    return None, None
 
 pv, nom_v = prix_momo("SELL")
 pa, nom_a = prix_momo("BUY")
